@@ -1,0 +1,15 @@
+{
+  "name": "n8n-node-air-gapped-executor",
+  "version": "1.0.0",
+  "description": "Air-Gapped Code Executor for n8n",
+  "keywords": ["n8n-community-node-package"],
+  "license": "MIT",
+  "main": "index.js",
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "nodes": ["AirGappedExecutor.node.js"]
+  },
+  "dependencies": {
+    "axios": "^0.27.2"
+  }
+}

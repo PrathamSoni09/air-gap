@@ -1,0 +1,13 @@
+{
+  "name": "nodejs-executor",
+  "version": "1.0.0",
+  "description": "Node.js code executor for n8n air-gapped executor",
+  "main": "src/executor-agent.js",
+  "scripts": {
+    "start": "node src/executor-agent.js",
+    "dev": "nodemon src/executor-agent.js"
+  },
+  "dependencies": {
+    "uuid": "^9.0.0"
+  }
+}

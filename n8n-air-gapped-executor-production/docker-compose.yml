@@ -1,0 +1,78 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: n8n-executor-redis-dev
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_dev_data:/data
+    command: redis-server --appendonly yes
+    networks:
+      - n8n-executor-dev
+
+  orchestrator:
+    build:
+      context: ./services/orchestrator
+      dockerfile: Dockerfile
+    container_name: n8n-executor-orchestrator-dev
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - REDIS_URL=redis://redis:6379
+      - NODEJS_EXECUTOR_URL=http://nodejs-executor:3000
+      - PYTHON_EXECUTOR_URL=http://python-executor:3000
+      - LOG_LEVEL=debug
+      - API_KEY=dev-api-key
+    volumes:
+      - ./services/orchestrator/src:/app/src
+      - dev_logs:/app/logs
+    depends_on:
+      - redis
+    networks:
+      - n8n-executor-dev
+
+  nodejs-executor:
+    build:
+      context: ./services/nodejs-executor
+      dockerfile: Dockerfile
+    container_name: n8n-executor-nodejs-dev
+    ports:
+      - "3001:3000"
+    environment:
+      - NODE_ENV=development
+      - LOG_LEVEL=debug
+      - ENABLE_NETWORK_ACCESS=true
+    volumes:
+      - ./services/nodejs-executor/src:/app/src
+      - dev_temp:/tmp
+    networks:
+      - n8n-executor-dev
+
+  python-executor:
+    build:
+      context: ./services/python-executor
+      dockerfile: Dockerfile
+    container_name: n8n-executor-python-dev
+    ports:
+      - "3002:3000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - LOG_LEVEL=debug
+      - ENABLE_NETWORK_ACCESS=true
+    volumes:
+      - ./services/python-executor/src:/app/src
+      - dev_temp:/tmp
+    networks:
+      - n8n-executor-dev
+
+volumes:
+  redis_dev_data:
+  dev_logs:
+  dev_temp:
+
+networks:
+  n8n-executor-dev:
+    driver: bridge

@@ -1,0 +1,5 @@
+{
+  "name": "Video Processing Example",
+  "description": "Process video files with ffmpeg",
+  "code": "const { exec } = require('child_process');\nconst fs = require('fs');\n\n// Create test video\nconst inputVideo = '/tmp/test.mp4';\nawait new Promise((resolve, reject) => {\n  exec('ffmpeg -f lavfi -i testsrc=duration=10:size=640x480:rate=30 -y ' + inputVideo,\n    (error) => error ? reject(error) : resolve()\n  );\n});\n\n// Convert to different format\nconst outputVideo = '/tmp/converted.mp4';\nawait new Promise((resolve, reject) => {\n  exec(`ffmpeg -i ${inputVideo} -vf scale=320:240 -c:v libx264 ${outputVideo}`,\n    (error) => error ? reject(error) : resolve()\n  );\n});\n\nreturn {\n  success: true,\n  originalSize: fs.statSync(inputVideo).size,\n  convertedSize: fs.statSync(outputVideo).size,\n  message: 'Video processed successfully!'\n};"
+}
